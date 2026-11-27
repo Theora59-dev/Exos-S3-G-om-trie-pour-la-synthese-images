@@ -19,14 +19,16 @@ int main(void) {
 		for (int j = 0; j < WIDTH; ++j)
 			matrice[i][j] = 0x000000FF;
 
-	const double rot = 2 * PI / 5;
+	const int nb_sommet = 50;
+	const double rot = 2 * PI / nb_sommet;
 	const int star_radius = 200;
-
-	Vecteur2D vertex[10];
+	const int nb_point = 2 * nb_sommet;
+	Vecteur2D vertex[nb_point];
 
 	Vecteur2D center = Vecteur2D(WIDTH / 2, HEIGHT / 2);
+	int star_second_radius = 0.5 * star_radius;
 
-	for (int i = 0; i < 5; ++i) {
+	for (int i = 0; i < nb_sommet; ++i) {
 		double theta = -PI / 2 + i * rot;
 		Vecteur2D point = center + Vecteur2D::creePolaire(theta) * star_radius;
 
@@ -37,24 +39,22 @@ int main(void) {
 			vertex[i * 2] = Vecteur2D(x, y);
 			matrice[y][x] = 0xFFFFFFFF;
 		}
-	}
-	int star_second_radius = 0.5 * star_radius;
 
-	for (int i = 0; i < 5; ++i) {
-		double theta = -PI / 2 + PI / 5 + i * rot;
-		Vecteur2D point = center + Vecteur2D::creePolaire(theta) * star_second_radius;
+		theta = -PI / 2 + PI / nb_sommet + i * rot;
+		point = center + Vecteur2D::creePolaire(theta) * star_second_radius;
 
-		int x = (int)round(point.x);
-		int y = (int)round(point.y);
+		x = (int)round(point.x);
+		y = (int)round(point.y);
+
 		if (0 <= x && x < WIDTH && 0 <= y && y < HEIGHT) {
 			vertex[i * 2 + 1] = Vecteur2D(x, y);
 			matrice[y][x] = 0xFF00FFFF;
 		}
 	}
 
-	for (int i = 0; i < 10; i++) {
+	for (int i = 0; i < nb_point; i++) {
 		cout << vertex[i] << endl;
-		Segment::dessine(vertex[i], vertex[(i + 1) % 10], 5, 0xFFFF00FF, matrice, WIDTH);
+		Segment::dessine(vertex[i], vertex[(i + 1) % nb_point], 5, 0xFFFF00FF, matrice, WIDTH);
 	}
 
 	const auto rgba = matriceVersRgba(matrice);
