@@ -5,14 +5,12 @@
  *      Author: Dom
  */
 
-#include <cstddef>
-#include <cstdint>
 #include <iostream>
 #include <string>
-#include <vector>
 
 // #include <OutilsCreationImage.h>
 #include <bmp_image_manager.h>
+#include <matrice_rgba.h>
 #include <segment.h>
 #include <vecteur_2d.h>
 
@@ -24,7 +22,7 @@ int main() {
 
 	unsigned long matrice[HAUTEUR][LARGEUR];
 
-	unsigned long bleu = 0x0000FFFF;
+	unsigned long blanc = 0xFFFFFFFF;
 	unsigned long rouge = 0xFF0000FF;
 	constexpr unsigned long monarque = 0xFE8D03FF;
 
@@ -35,7 +33,8 @@ int main() {
 
 	for (i = 0; i <= m; ++i)
 		for (j = 0; j <= n; ++j)
-			matrice[i][j] = bleu;
+			matrice[i][j] = blanc;
+
 	{
 		Vecteur2D A1(100, 80), A2(250, 63);
 		int epaisseur = 4;
@@ -48,17 +47,7 @@ int main() {
 		Segment::dessine(A1, A2, epaisseur, monarque, matrice, HAUTEUR);
 	}
 
-	std::vector<uint8_t> rgba(static_cast<std::size_t>(LARGEUR) * HAUTEUR * 4);
-	for (int i = 0; i < HAUTEUR; ++i)
-		for (int j = 0; j < LARGEUR; ++j) {
-			const uint32_t pixel = static_cast<uint32_t>(matrice[i][j]);
-			const std::size_t k = (static_cast<std::size_t>(i) * LARGEUR + j) * 4;
-			rgba[k + 0] = (pixel >> 24) & 0xFF; // R
-			rgba[k + 1] = (pixel >> 16) & 0xFF; // G
-			rgba[k + 2] = (pixel >> 8) & 0xFF;  // B
-			rgba[k + 3] = pixel & 0xFF;         // A
-		}
-
+	const auto rgba = matriceVersRgba(matrice);
 	write_bmp_from_rgba_matrix(rgba.data(), LARGEUR, HAUTEUR, "image.bmp");
 
 	cout << "image créée" << endl;
