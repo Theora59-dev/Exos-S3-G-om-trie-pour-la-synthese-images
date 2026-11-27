@@ -11,8 +11,8 @@
 
 CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -Wall -Wextra -Wpedantic -g -I$(IDIR) -U _DEBUG_
-LDFLAGS  ?=
-LDLIBS   ?= -lm
+LDFLAGS  ?= -Wl,-rpath,'$$ORIGIN/../lib'
+LDLIBS   ?= -lm -L$(LDIR) -lbmp_image_manager
 
 # --- Arborescence ------------------------------------------------------------
 
@@ -21,6 +21,7 @@ SDIR := src
 TDIR := tests
 ODIR := obj
 BDIR := bin
+LDIR := lib
 
 TARGET  := $(BDIR)/monaplie
 ARGS    ?=

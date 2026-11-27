@@ -34,19 +34,19 @@ class Disque {
 		int m = nombreLignes - 1;
 		int n = NOMBRE_COLONNES - 1;
 
-		int iMin = max<double>(0.0, coinHG.x);
-		int iMax = min<double>(m, coinBD.x);
+		int iMin = max<double>(0.0, coinHG.y);
+		int iMax = min<double>(m, coinBD.y);
 
-		int jMin = max<double>(0.0, coinHG.y);
-		int jMax = min<double>(n, coinBD.y);
+		int jMin = max<double>(0.0, coinHG.x);
+		int jMax = min<double>(n, coinBD.x);
 		// cerr<<"iMin = " << iMin <<", iMax = " << iMax <<", jMin = " << jMin <<", jMax = " << jMax
 		// << endl;
 		int i, j;
 
 		for (i = iMin; i <= iMax; ++i)
 			for (j = jMin; j <= jMax; ++j) {
-				Vecteur2D p(i, j);
-				double d2 = (p - centre).magnitude();
+				Vecteur2D p(j, i);
+				double d2 = (p - centre).scalaire(p - centre);
 
 				if (d2 <= r2)
 					matrice[i][j] = couleur;

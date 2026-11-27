@@ -24,9 +24,12 @@ class Segment {
 	                    const int nombreLignes) {
 		Vecteur2D A1A2 = A2 - A1;
 		double d = A1A2.magnitude();
-		Vecteur2D u = 0.5 * A1A2;
 		double pas = 0.5 * epaisseur;
-		int e = d / pas;
+		if (d == 0.0 || pas <= 0.0)
+			return;
+
+		Vecteur2D u = A1A2 * (1.0 / d);
+		int e = static_cast<int>(d / pas);
 		Vecteur2D dp = pas * u;
 		int i;
 		Vecteur2D p;
