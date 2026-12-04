@@ -20,6 +20,8 @@ class Vecteur2D {
 	static const Vecteur2D creePolaire(const double &theta);
 	double angle_entre(const Vecteur2D &vec) const;
 	double determinant(const Vecteur2D &vec) const;
+	double norme_carre() const;
+	double norme() const;
 
 	operator std::string() const;
 	friend std::ostream &operator<<(std::ostream &o, const Vecteur2D &v);

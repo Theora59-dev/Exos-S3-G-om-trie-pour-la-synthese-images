@@ -1,3 +1,4 @@
+#include <complex>
 #include <outils/vecteur_2d.h>
 
 #include <cmath>
@@ -18,6 +19,8 @@ double Vecteur2D::determinant(const Vecteur2D &vec) const {
 	return this->x * vec.y - this->y * vec.x;
 }
 
+double Vecteur2D::norme_carre() const { return this->scalaire(*this); }
+double Vecteur2D::norme() const { return sqrt(this->norme_carre()); }
 Vecteur2D::operator std::string() const {
 	std::ostringstream oss;
 	oss << "Vecteur2D(x=" << x << ", y=" << y << ")";
