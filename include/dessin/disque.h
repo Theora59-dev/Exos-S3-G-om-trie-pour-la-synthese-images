@@ -8,7 +8,7 @@
 #ifndef OUTILS_DISQUE_H_
 #define OUTILS_DISQUE_H_
 
-#include <vecteur_2d.h>
+#include <outils/vecteur_2d.h>
 
 using namespace std;
 

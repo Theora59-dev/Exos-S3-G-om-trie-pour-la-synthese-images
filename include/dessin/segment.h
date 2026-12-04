@@ -8,8 +8,8 @@
 #ifndef OUTILS_SEGMENT_H_
 #define OUTILS_SEGMENT_H_
 
-#include <disque.h>
-#include <vecteur_2d.h>
+#include <dessin/disque.h>
+#include <outils/vecteur_2d.h>
 
 class Segment {
   public:

@@ -1,8 +1,8 @@
 /**
  * Test les fonctionnalitées de la classe Vecteur2D
  */
-#include "vecteur_2d.h"
 #include <iostream>
+#include <outils/vecteur_2d.h>
 #include <string>
 
 int main() {

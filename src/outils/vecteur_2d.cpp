@@ -1,4 +1,4 @@
-#include "vecteur_2d.h"
+#include <outils/vecteur_2d.h>
 
 #include <cmath>
 #include <sstream>
@@ -9,6 +9,13 @@ Vecteur2D::Vecteur2D(const Vecteur2D &v) : x(v.x), y(v.y) {}
 
 const Vecteur2D Vecteur2D::creePolaire(const double &theta) {
 	return Vecteur2D(cos(theta), sin(theta));
+}
+
+double Vecteur2D::angle_entre(const Vecteur2D &vec) const {
+	return atan2(this->determinant(vec), this->scalaire(vec));
+}
+double Vecteur2D::determinant(const Vecteur2D &vec) const {
+	return this->x * vec.y - this->y * vec.x;
 }
 
 Vecteur2D::operator std::string() const {

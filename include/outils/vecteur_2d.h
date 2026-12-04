@@ -18,6 +18,8 @@ class Vecteur2D {
 	Vecteur2D(const Vecteur2D &v);
 	Vecteur2D &operator=(const Vecteur2D &v) = default; // copie membre par membre par défaut
 	static const Vecteur2D creePolaire(const double &theta);
+	double angle_entre(const Vecteur2D &vec) const;
+	double determinant(const Vecteur2D &vec) const;
 
 	operator std::string() const;
 	friend std::ostream &operator<<(std::ostream &o, const Vecteur2D &v);

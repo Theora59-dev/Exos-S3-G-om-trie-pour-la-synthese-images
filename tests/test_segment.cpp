@@ -10,9 +10,9 @@
 
 // #include <OutilsCreationImage.h>
 #include <bmp_image_manager.h>
+#include <dessin/segment.h>
 #include <matrice_rgba.h>
-#include <segment.h>
-#include <vecteur_2d.h>
+#include <outils/vecteur_2d.h>
 
 using namespace std;
 

@@ -28,7 +28,7 @@ ARGS    ?=
 
 # --- Fichiers ----------------------------------------------------------------
 
-SRCS      := $(wildcard $(SDIR)/*.cpp)
+SRCS      := $(shell find $(SDIR) -name '*.cpp')
 OBJS      := $(patsubst $(SDIR)/%.cpp,$(ODIR)/%.o,$(SRCS))
 MAIN_OBJS := $(ODIR)/main.o
 LIB_OBJS  := $(filter-out $(MAIN_OBJS),$(OBJS))
@@ -61,10 +61,12 @@ $(BDIR)/%: $(ODIR)/tests/%.o $(LIB_OBJS) | $(BDIR)
 # --- Compilation -------------------------------------------------------------
 
 $(ODIR)/%.o: $(SDIR)/%.cpp | $(ODIR)
+	@mkdir -p $(@D)
 	@echo "  CXX     $<"
 	@$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
 
 $(ODIR)/tests/%.o: $(TDIR)/%.cpp | $(ODIR)/tests
+	@mkdir -p $(@D)
 	@echo "  CXX     $<"
 	@$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
 
