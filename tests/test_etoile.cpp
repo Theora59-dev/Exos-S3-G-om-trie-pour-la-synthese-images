@@ -19,7 +19,7 @@ int main(void) {
 		for (int j = 0; j < WIDTH; ++j)
 			matrice[i][j] = 0x000000FF;
 
-	const int nb_sommet = 50;
+	const int nb_sommet = 6;
 	const double rot = 2 * PI / nb_sommet;
 	const int star_radius = 200;
 	const int nb_point = 2 * nb_sommet;
@@ -32,19 +32,19 @@ int main(void) {
 		double theta = -PI / 2 + i * rot;
 		Vecteur2D point = center + Vecteur2D::creePolaire(theta) * star_radius;
 
-		int x = (int)round(point.x);
-		int y = (int)round(point.y);
+		int x = (int)point.x;
+		int y = (int)point.y;
 
 		if (0 <= x && x < WIDTH && 0 <= y && y < HEIGHT) {
 			vertex[i * 2] = Vecteur2D(x, y);
 			matrice[y][x] = 0xFFFFFFFF;
 		}
-
+		// Points exterieurs
 		theta = -PI / 2 + PI / nb_sommet + i * rot;
 		point = center + Vecteur2D::creePolaire(theta) * star_second_radius;
 
-		x = (int)round(point.x);
-		y = (int)round(point.y);
+		x = (int)(point.x);
+		y = (int)(point.y);
 
 		if (0 <= x && x < WIDTH && 0 <= y && y < HEIGHT) {
 			vertex[i * 2 + 1] = Vecteur2D(x, y);
@@ -55,6 +55,7 @@ int main(void) {
 	for (int i = 0; i < nb_point; i++) {
 		cout << vertex[i] << endl;
 		Segment::dessine(vertex[i], vertex[(i + 1) % nb_point], 5, 0xFFFF00FF, matrice, WIDTH);
+		Disque::dessine(vertex[i], 5, 0xFFFFFFFF, matrice, WIDTH);
 	}
 
 	const auto rgba = matriceVersRgba(matrice);
