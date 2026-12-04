@@ -28,9 +28,13 @@ int main(void) {
 	Vecteur2D center = Vecteur2D(WIDTH / 2, HEIGHT / 2);
 	int star_second_radius = 0.5 * star_radius;
 
+	Vecteur2D dir_int = Vecteur2D::creePolaire(-PI / 2 + PI / nb_sommet);
+	const Vecteur2D step = Vecteur2D::creePolaire(rot);
+	const Vecteur2D demi_step = Vecteur2D::creePolaire(-rot / 2);
+
 	for (int i = 0; i < nb_sommet; ++i) {
-		double theta = -PI / 2 + i * rot;
-		Vecteur2D point = center + Vecteur2D::creePolaire(theta) * star_radius;
+		Vecteur2D point = center + dir_int * star_radius; // On ne touche plus à rien
+		dir_int = dir_int ^ step;                         // On ne touche plus à rien
 
 		int x = (int)point.x;
 		int y = (int)point.y;
@@ -39,9 +43,8 @@ int main(void) {
 			vertex[i * 2] = Vecteur2D(x, y);
 			matrice[y][x] = 0xFFFFFFFF;
 		}
-		// Points exterieurs
-		theta = -PI / 2 + PI / nb_sommet + i * rot;
-		point = center + Vecteur2D::creePolaire(theta) * star_second_radius;
+		// Points externes
+		point = center + (dir_int ^ demi_step) * star_second_radius;
 
 		x = (int)(point.x);
 		y = (int)(point.y);
