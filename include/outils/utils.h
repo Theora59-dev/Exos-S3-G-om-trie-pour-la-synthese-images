@@ -1,0 +1,35 @@
+#pragma once
+#include "cmath"
+#include "outils/vecteur_2d.h"
+
+class Utils {
+  public:
+	static constexpr double PI = 3.14159265358979323846;
+	static constexpr double racine2 = 1.414213562;
+	static constexpr double epsilon = 0.005;
+
+	/**
+	 * TACHE :
+	 * A: un point quelconque du  plan
+	 * {P[0], P[1], P[2], ..., P[m]} : un polygone quelconque
+	 * DONNEES :
+	 *
+	 * RESULTATS :
+	 * Alpha0 + alpha1 + .... + alpham
+	 * Où alphai = angle orienté (AP[i], AP[i+1] pour i = 0...m-1)
+	 * HYPOTHÈSES :
+	    on supporse m >= 2 (le polygone considérer doit être un triangle )
+	 */
+	static double angleCapable(const Vecteur2D &A, const Vecteur2D P[], const int m) {
+		const int m1 = m + 1;
+		double alpha;
+		int i;
+		Vecteur2D v1, v2;
+		for (i = 0, alpha = 0, v1 = P[0] - A; i <= m + 1; ++i, v1 = v2) {
+			v2 = P[i % m1] - A;
+			double theta = v1.angle_oriente_entre(v2);
+			alpha += theta;
+		}
+		return alpha;
+	}
+};

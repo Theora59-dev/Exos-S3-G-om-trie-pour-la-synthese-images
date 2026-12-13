@@ -1,9 +1,9 @@
 #include <bmp_image_manager.h>
-#include <cmath>
 #include <dessin/disque.h>
 #include <dessin/segment.h>
 #include <iostream>
 #include <matrice_rgba.h>
+#include <outils/utils.h>
 #include <outils/vecteur_2d.h>
 
 using namespace std;
@@ -19,13 +19,13 @@ int main(void) {
 		for (int j = 0; j < WIDTH; ++j)
 			matrice[i][j] = 0x000000FF;
 
-	const int nb_sommet = 6;
+	const int nb_sommet = 5;
 	const double rot = 2 * PI / nb_sommet;
 	const int star_radius = 200;
 	const int nb_point = 2 * nb_sommet;
 	Vecteur2D vertex[nb_point];
 
-	Vecteur2D center = Vecteur2D(WIDTH / 2, HEIGHT / 2);
+	Vecteur2D center = Vecteur2D(WIDTH * 0.5, HEIGHT * 0.5);
 	int star_second_radius = 0.5 * star_radius;
 
 	Vecteur2D dir_int = Vecteur2D::creePolaire(-PI / 2 + PI / nb_sommet);
@@ -55,12 +55,37 @@ int main(void) {
 		}
 	}
 
+	Vecteur2D tableau_segments[nb_point][2];
+
 	for (int i = 0; i < nb_point; i++) {
 		cout << vertex[i] << endl;
-		Segment::dessine(vertex[i], vertex[(i + 1) % nb_point], 5, 0xFFFF00FF, matrice, WIDTH);
+		tableau_segments[i][0] = vertex[i];
+		tableau_segments[i][1] = vertex[(i + 1) % nb_point];
+	}
+
+	// Remplissage de l'étoile
+	double angleCapable;
+	for (int x = 0; x < WIDTH; x++) {
+		for (int y = 0; y < HEIGHT; y++) {
+			for (int i = 0; i < nb_point; i++) {
+				angleCapable = Utils::angleCapable(Vecteur2D(x, y), vertex, nb_point - 1);
+				if (angleCapable >= 2 * PI - Utils::epsilon ||
+				    angleCapable <= -2 * PI + Utils::epsilon) {
+					Disque::dessine(Vecteur2D(x, y), 1, 0xFFFF00FF, matrice, WIDTH);
+				} else {
+					Disque::dessine(Vecteur2D(x, y), 1, 0xAA0000FF, matrice, WIDTH);
+				}
+			}
+		}
+	}
+
+	// Contour de l'étoile
+	for (int i = 0; i < nb_point; i++) {
+		Segment::dessine(tableau_segments[i][0], tableau_segments[i][1], 5, 0xFFFF00FF, matrice,
+		                 WIDTH);
 		Disque::dessine(vertex[i], 5, 0xFFFFFFFF, matrice, WIDTH);
 	}
 
 	const auto rgba = matriceVersRgba(matrice);
-	write_bmp_from_rgba_matrix(rgba.data(), WIDTH, HEIGHT, "cercle.bmp");
+	write_bmp_from_rgba_matrix(rgba.data(), WIDTH, HEIGHT, "etoile.bmp");
 }
