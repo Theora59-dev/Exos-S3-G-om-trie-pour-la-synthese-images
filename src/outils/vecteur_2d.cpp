@@ -1,4 +1,3 @@
-#include <complex>
 #include <outils/vecteur_2d.h>
 
 #include <cmath>

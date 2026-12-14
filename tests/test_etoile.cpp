@@ -1,5 +1,8 @@
+#include "outils/colors.h"
+#include <aliases.h>
 #include <bmp_image_manager.h>
 #include <dessin/disque.h>
+#include <dessin/etoile.h>
 #include <dessin/segment.h>
 #include <iostream>
 #include <matrice_rgba.h>
@@ -8,84 +11,111 @@
 
 using namespace std;
 
-int main(void) {
-	const int WIDTH = 500;
-	const int HEIGHT = 500;
-	const double PI = 3.14159265358979323846;
+int main() {
+	constexpr i32 WIDTH = 500;
+	constexpr i32 HEIGHT = 500;
 
 	unsigned long matrice[HEIGHT][WIDTH];
 
-	for (int i = 0; i < HEIGHT; ++i)
-		for (int j = 0; j < WIDTH; ++j)
+	for (i32 i = 0; i < HEIGHT; ++i)
+		for (i32 j = 0; j < WIDTH; ++j)
 			matrice[i][j] = 0x000000FF;
 
-	const int nb_sommet = 5;
-	const double rot = 2 * PI / nb_sommet;
-	const int star_radius = 200;
-	const int nb_point = 2 * nb_sommet;
-	Vecteur2D vertex[nb_point];
+	Etoile etoile(Vecteur2D(WIDTH * 0.5, HEIGHT * 0.5), 5, 200);
+	etoile.set_epaisseurs(5, 5);
 
-	Vecteur2D center = Vecteur2D(WIDTH * 0.5, HEIGHT * 0.5);
-	int star_second_radius = 0.5 * star_radius;
-
-	Vecteur2D dir_int = Vecteur2D::creePolaire(-PI / 2 + PI / nb_sommet);
-	const Vecteur2D step = Vecteur2D::creePolaire(rot);
-	const Vecteur2D demi_step = Vecteur2D::creePolaire(-rot / 2);
-
-	for (int i = 0; i < nb_sommet; ++i) {
-		Vecteur2D point = center + dir_int * star_radius; // On ne touche plus à rien
-		dir_int = dir_int ^ step;                         // On ne touche plus à rien
-
-		int x = (int)point.x;
-		int y = (int)point.y;
-
-		if (0 <= x && x < WIDTH && 0 <= y && y < HEIGHT) {
-			vertex[i * 2] = Vecteur2D(x, y);
-			matrice[y][x] = 0xFFFFFFFF;
-		}
-		// Points externes
-		point = center + (dir_int ^ demi_step) * star_second_radius;
-
-		x = (int)(point.x);
-		y = (int)(point.y);
-
-		if (0 <= x && x < WIDTH && 0 <= y && y < HEIGHT) {
-			vertex[i * 2 + 1] = Vecteur2D(x, y);
-			matrice[y][x] = 0xFF00FFFF;
-		}
-	}
-
-	Vecteur2D tableau_segments[nb_point][2];
-
-	for (int i = 0; i < nb_point; i++) {
-		cout << vertex[i] << endl;
-		tableau_segments[i][0] = vertex[i];
-		tableau_segments[i][1] = vertex[(i + 1) % nb_point];
-	}
-
-	// Remplissage de l'étoile
-	double angleCapable;
-	for (int x = 0; x < WIDTH; x++) {
-		for (int y = 0; y < HEIGHT; y++) {
-			for (int i = 0; i < nb_point; i++) {
-				angleCapable = Utils::angleCapable(Vecteur2D(x, y), vertex, nb_point - 1);
-				if (angleCapable >= 2 * PI - Utils::epsilon ||
-				    angleCapable <= -2 * PI + Utils::epsilon) {
-					Disque::dessine(Vecteur2D(x, y), 1, 0xFFFF00FF, matrice, WIDTH);
-				} else {
-					Disque::dessine(Vecteur2D(x, y), 1, 0xAA0000FF, matrice, WIDTH);
-				}
-			}
-		}
-	}
-
-	// Contour de l'étoile
-	for (int i = 0; i < nb_point; i++) {
-		Segment::dessine(tableau_segments[i][0], tableau_segments[i][1], 5, 0xFFFF00FF, matrice,
-		                 WIDTH);
-		Disque::dessine(vertex[i], 5, 0xFFFFFFFF, matrice, WIDTH);
-	}
+	etoile.set_options(true, true, true);
+	etoile.set_color(YELLOW, RED, WHITE, GRAY);
+	etoile.dessine(matrice, HEIGHT);
 
 	const auto rgba = matriceVersRgba(matrice);
-	write_bmp_from_rgba_matrix(rgba.data(), WIDTH, HEIGHT, "etoile.bmp");
+	if (write_bmp_from_rgba_matrix(rgba.data(), WIDTH, HEIGHT, "etoile_new.bmp") != 0) {
+		std::cerr << "echec creation du BMP" << std::endl;
+		return 1;
+	}
+
+	std::cout << "image creee : etoile_new.bmp" << std::endl;
+	return 0;
 }
+
+// i32 main(void) {
+// 	const i32 WIDTH = 500;
+// 	const i32 HEIGHT = 500;
+// 	const double PI = 3.14159265358979323846;
+//
+// 	unsigned long matrice[HEIGHT][WIDTH];
+//
+// 	for (i32 i = 0; i < HEIGHT; ++i)
+// 		for (i32 j = 0; j < WIDTH; ++j)
+// 			matrice[i][j] = 0x000000FF;
+//
+// 	const i32 nb_sommet = 5;
+// 	const double rot = 2 * PI / nb_sommet;
+// 	const i32 star_radius = 200;
+// 	const i32 nb_poi32 = 2 * nb_sommet;
+// 	Vecteur2D vertex[nb_poi32];
+//
+// 	Vecteur2D center = Vecteur2D(WIDTH * 0.5, HEIGHT * 0.5);
+// 	i32 star_second_radius = 0.5 * star_radius;
+//
+// 	Vecteur2D dir_i32 = Vecteur2D::creePolaire(-PI / 2 + PI / nb_sommet);
+// 	const Vecteur2D step = Vecteur2D::creePolaire(rot);
+// 	const Vecteur2D demi_step = Vecteur2D::creePolaire(-rot / 2);
+//
+// 	for (i32 i = 0; i < nb_sommet; ++i) {
+// 		Vecteur2D poi32 = center + dir_i32 * star_radius; // On ne touche plus à rien
+// 		dir_i32 = dir_i32 ^ step;                         // On ne touche plus à rien
+//
+// 		i32 x = (i32)poi32.x;
+// 		i32 y = (i32)poi32.y;
+//
+// 		if (0 <= x && x < WIDTH && 0 <= y && y < HEIGHT) {
+// 			vertex[i * 2] = Vecteur2D(x, y);
+// 			matrice[y][x] = 0xFFFFFFFF;
+// 		}
+// 		// Poi32s externes
+// 		poi32 = center + (dir_i32 ^ demi_step) * star_second_radius;
+//
+// 		x = (i32)(poi32.x);
+// 		y = (i32)(poi32.y);
+//
+// 		if (0 <= x && x < WIDTH && 0 <= y && y < HEIGHT) {
+// 			vertex[i * 2 + 1] = Vecteur2D(x, y);
+// 			matrice[y][x] = 0xFF00FFFF;
+// 		}
+// 	}
+//
+// 	Vecteur2D tableau_segments[nb_poi32][2];
+//
+// 	for (i32 i = 0; i < nb_poi32; i++) {
+// 		cout << vertex[i] << endl;
+// 		tableau_segments[i][0] = vertex[i];
+// 		tableau_segments[i][1] = vertex[(i + 1) % nb_poi32];
+// 	}
+//
+// 	// Remplissage de l'étoile
+// 	double angleCapable;
+// 	for (i32 x = 0; x < WIDTH; x++) {
+// 		for (i32 y = 0; y < HEIGHT; y++) {
+// 			for (i32 i = 0; i < nb_poi32; i++) {
+// 				angleCapable = Utils::angleCapable(Vecteur2D(x, y), vertex, nb_poi32 - 1);
+// 				if (angleCapable >= 2 * PI - Utils::epsilon ||
+// 				    angleCapable <= -2 * PI + Utils::epsilon) {
+// 					Disque::dessine(Vecteur2D(x, y), 1, 0xFFFF00FF, matrice, WIDTH);
+// 				} else {
+// 					Disque::dessine(Vecteur2D(x, y), 1, 0xAA0000FF, matrice, WIDTH);
+// 				}
+// 			}
+// 		}
+// 	}
+//
+// 	// Contour de l'étoile
+// 	for (i32 i = 0; i < nb_poi32; i++) {
+// 		Segment::dessine(tableau_segments[i][0], tableau_segments[i][1], 5, 0xFFFF00FF, matrice,
+// 		                 WIDTH);
+// 		Disque::dessine(vertex[i], 5, 0xFFFFFFFF, matrice, WIDTH);
+// 	}
+//
+// 	const auto rgba = matriceVersRgba(matrice);
+// 	write_bmp_from_rgba_matrix(rgba.data(), WIDTH, HEIGHT, "etoile.bmp");
+// }
