@@ -53,6 +53,7 @@ class Etoile {
 			    tableau_sommets[i], tableau_sommets[(i + 1) % nombre_sommets],
 			    epaisseur_contour_pixels, couleur_contour, matrice, hauteur);
 	}
+
 	template <int NOMBRE_COLONNES>
 	void dessine_remplissage(unsigned long matrice[][NOMBRE_COLONNES], int hauteur) const {
 		for (int y = 0; y < hauteur; ++y)

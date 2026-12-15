@@ -6,7 +6,7 @@
 
 Etoile::Etoile() // Trucs de base:
     : position_centre(0, 0), nombre_branches(5), rayon_externe_pixels(100),
-      ratio_rayon_interne(0.5), angle_depart_radians(-Utils::PI / 2), tableau_sommets(nullptr),
+      ratio_rayon_interne(0.5), angle_depart_radians(-Utils::PI / 2), tableau_sommets(NULL),
       nombre_sommets(0), afficher_contour(true), afficher_remplissage(true), afficher_points(true),
       epaisseur_contour_pixels(5), rayon_points_pixels(5), couleur_contour(0xFFFF00FF),
       couleur_remplissage(0xFFFF00FF), couleur_point_externe(0xFFFFFFFF),
@@ -32,7 +32,7 @@ Etoile::~Etoile() { libere_sommets(); }
 
 void Etoile::libere_sommets() {
 	delete[] tableau_sommets;
-	tableau_sommets = nullptr;
+	tableau_sommets = NULL;
 	nombre_sommets = 0;
 }
 
@@ -64,7 +64,7 @@ void Etoile::calcule_sommets() {
 }
 
 bool Etoile::pixel_appartient(int x, int y) const {
-	if (tableau_sommets == nullptr || nombre_sommets < 3)
+	if (tableau_sommets == NULL || nombre_sommets < 3)
 		return false;
 	double angle = Utils::angleCapable(Vecteur2D(x, y), tableau_sommets, nombre_sommets - 1);
 	return angle >= 2 * Utils::PI - Utils::epsilon || angle <= -2 * Utils::PI + Utils::epsilon;
