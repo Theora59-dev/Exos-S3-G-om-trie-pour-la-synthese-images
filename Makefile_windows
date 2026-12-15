@@ -1,0 +1,179 @@
+# Makefile du projet Géométrie — version Windows / MinGW-w64 (cmd.exe)
+#
+# À lancer depuis cmd.exe ou PowerShell, avec MinGW-w64 dans le PATH
+# (g++ et mingw32-make accessibles) :
+#   mingw32-make -f Makefile_windows
+#   mingw32-make -f Makefile_windows run
+#   mingw32-make -f Makefile_windows test
+#   mingw32-make -f Makefile_windows clean
+#
+# Les recettes sont écrites pour cmd.exe (le shell utilisé par
+# mingw32-make) : pas de mkdir -p ni de rm -rf, et les chemins passés aux
+# commandes internes de cmd (mkdir, copy) utilisent des antislashes —
+# cmd.exe refuse les « / » dans ces commandes-là (« La syntaxe de la
+# commande n'est pas correcte »). Les chemins donnés à g++ restent en « / »,
+# ils sont acceptés.
+#
+# La bibliothèque bmp_image_manager pour Windows est dans lib/ :
+#   lib/libbmp_image_manager.dll.a  (bibliothèque d'import, pour l'édition de liens)
+#   lib/bmp_image_manager.dll       (DLL copiée dans bin/ à côté des .exe)
+# Pour la recompiler (Rust) :
+#   git clone https://github.com/Theora59-dev/bmp-image-manager
+#   cd bmp-image-manager
+#   rustup target add x86_64-pc-windows-gnu
+#   cargo build --release --target x86_64-pc-windows-gnu
+#   copy target\x86_64-pc-windows-gnu\release\bmp_image_manager.dll ..\lib\
+#   copy target\x86_64-pc-windows-gnu\release\libbmp_image_manager.dll.a ..\lib\
+#
+# Linux : utiliser le Makefile classique (make).
+
+# --- Outils et options -------------------------------------------------------
+
+CXX      ?= g++
+CXXFLAGS ?= -std=c++17 -Wall -Wextra -Wpedantic -g -I$(IDIR) -U _DEBUG_
+# Liaison statique : les .exe tournent sans le runtime MinGW dans le PATH.
+# -Bdynamic uniquement pour bmp_image_manager : avec -static, ld ignorerait
+# sa bibliothèque d'import (.dll.a) ; tout le reste reste lié statiquement.
+LDFLAGS  ?= -static
+LDLIBS   ?= -Wl,-Bdynamic -L$(LDIR) -lbmp_image_manager -Wl,-Bstatic
+
+# --- Arborescence ------------------------------------------------------------
+
+IDIR := include
+SDIR := src
+TDIR := tests
+ODIR := obj
+BDIR := bin
+LDIR := lib
+
+TARGET  := $(BDIR)/monaplie.exe
+ARGS    ?=
+
+# Bibliothèque bmp_image_manager : la DLL est copiée dans bin/ (Windows
+# cherche les DLL dans le dossier de l'exécutable), en prérequis « ordre
+# seulement » des exécutables.
+BMP_RUNTIME_DLL := $(LDIR)/bmp_image_manager.dll
+BMP_DLL_BIN     := $(BDIR)/bmp_image_manager.dll
+
+ifeq ($(wildcard $(LDIR)/libbmp_image_manager.dll.a),)
+  $(warning lib/libbmp_image_manager.dll.a introuvable : voir l'en-tête de Makefile_windows)
+endif
+ifeq ($(wildcard $(BMP_RUNTIME_DLL)),)
+  $(warning lib/bmp_image_manager.dll introuvable : voir l'en-tête de Makefile_windows)
+endif
+
+# --- Fichiers ----------------------------------------------------------------
+#
+# $(wildcard) plutôt que `find` (absent de cmd.exe) : fonction interne de
+# GNU make, donc portable.
+
+SRCS      := $(sort $(wildcard $(SDIR)/*.cpp $(SDIR)/*/*.cpp $(SDIR)/*/*/*.cpp))
+OBJS      := $(patsubst $(SDIR)/%.cpp,$(ODIR)/%.o,$(SRCS))
+MAIN_OBJS := $(ODIR)/main.o
+LIB_OBJS  := $(filter-out $(MAIN_OBJS),$(OBJS))
+
+TEST_SRCS := $(wildcard $(TDIR)/*.cpp)
+TEST_OBJS := $(patsubst $(TDIR)/%.cpp,$(ODIR)/tests/%.o,$(TEST_SRCS))
+TEST_BINS := $(patsubst $(TDIR)/%.cpp,$(BDIR)/%.exe,$(TEST_SRCS))
+TEST_RUNS := $(addsuffix .run,$(TEST_BINS))
+
+DEPS := $(OBJS:.o=.d) $(TEST_OBJS:.o=.d)
+
+# --- Comportement ------------------------------------------------------------
+
+.DEFAULT_GOAL := all
+.DELETE_ON_ERROR:
+# Les binaires/objets de test ne sont référencés que par des règles implicites :
+# sans ceci, make les considérerait comme intermédiaires et les supprimerait
+# après chaque `make test` (recompilation complète à chaque fois).
+.PRECIOUS: $(TEST_BINS) $(TEST_OBJS)
+
+.PHONY: all run rerun test clean distclean delete help FORCE
+
+all: $(TARGET)
+
+# --- Édition des liens -------------------------------------------------------
+
+$(TARGET): $(OBJS) | $(BDIR) $(BMP_DLL_BIN)
+	@echo   LD      $@
+	@$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+# Exécution d'un test : une cible par test plutôt qu'une boucle shell.
+# FORCE (toujours hors date) relance le test à chaque `make test` ; on ne met
+# pas les .run dans .PHONY car cela empêcherait la recherche de cette règle
+# implicite par GNU make.
+
+$(BDIR)/%.run: $(BDIR)/% FORCE
+	@echo   TEST    $<
+	@.\$(subst /,\,$<)
+
+FORCE:
+
+$(BDIR)/%.exe: $(ODIR)/tests/%.o $(LIB_OBJS) | $(BDIR) $(BMP_DLL_BIN)
+	@echo   LD      $@
+	@$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+# Copie de la DLL bmp_image_manager à côté des exécutables (chemins en « \ »
+# pour copy sous cmd.exe).
+$(BMP_DLL_BIN): $(BMP_RUNTIME_DLL) | $(BDIR)
+	@echo   CP      $@
+	@copy /Y $(subst /,\,$(BMP_RUNTIME_DLL)) $(subst /,\,$(BMP_DLL_BIN))
+
+# --- Compilation -------------------------------------------------------------
+#
+# « -@mkdir » : le « - » demande à make d'ignorer un échec de mkdir (cas d'un
+# dossier déjà présent sous cmd.exe).
+
+$(ODIR)/%.o: $(SDIR)/%.cpp | $(ODIR)
+	-@mkdir $(subst /,\,$(@D))
+	@echo   CXX     $<
+	@$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
+
+$(ODIR)/tests/%.o: $(TDIR)/%.cpp | $(ODIR)/tests
+	-@mkdir $(subst /,\,$(@D))
+	@echo   CXX     $<
+	@$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
+
+# --- Répertoires -------------------------------------------------------------
+
+$(ODIR) $(BDIR) $(ODIR)/tests:
+	-@mkdir $(subst /,\,$@)
+
+# --- Exécution ---------------------------------------------------------------
+
+run: all
+	.\$(subst /,\,$(TARGET)) $(ARGS)
+
+rerun: clean run
+
+test: $(TEST_RUNS)
+	@echo   Tests terminés.
+
+# --- Nettoyage ---------------------------------------------------------------
+
+clean:
+	@echo   RM      $(ODIR)
+	@if exist $(ODIR) rmdir /s /q $(ODIR)
+
+delete distclean: clean
+	@echo   RM      $(BDIR)
+	@if exist $(BDIR) rmdir /s /q $(BDIR)
+
+# --- Aide --------------------------------------------------------------------
+
+help:
+	@echo Cibles disponibles :
+	@echo   all        Compile $(TARGET) (défaut)
+	@echo   run        Compile puis exécute le programme (ARGS=...)
+	@echo   rerun      Recompile depuis zéro puis exécute
+	@echo   test       Compile et exécute les tests de $(TDIR)/
+	@echo   clean      Supprime les fichiers objets
+	@echo   distclean  Supprime les objets et les binaires (alias : delete)
+	@echo   help       Affiche cette aide
+	@echo.
+	@echo Windows/MinGW : bmp_image_manager.dll est copiée dans $(BDIR)/.
+	@echo Voir l'en-tête de Makefile_windows pour l'installation.
+
+# --- Dépendances générées automatiquement ------------------------------------
+
+-include $(DEPS)
