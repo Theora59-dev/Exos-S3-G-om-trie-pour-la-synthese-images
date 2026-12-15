@@ -34,18 +34,31 @@ CXXFLAGS ?= -std=c++17 -Wall -Wextra -Wpedantic -g -I$(IDIR) -U _DEBUG_
 UNAME_S := $(shell uname -s 2>/dev/null)
 
 IS_WINDOWS := 0
-SHELL_POSIX := 1
 
 ifneq ($(findstring mingw,$(CXX)),)
   # Compilateur MinGW explicite (cross-compilation depuis Linux, etc.)
   IS_WINDOWS := 1
 else ifneq ($(filter MINGW% MSYS%,$(UNAME_S)),)
-  # Shell MSYS2 / MinGW sous Windows
+  # Shell MSYS2 / MinGW sous Windows (ou uname/MSYS2 présent dans le PATH)
   IS_WINDOWS := 1
 else ifeq ($(UNAME_S),)
   ifeq ($(OS),Windows_NT)
     # Pas de uname : Windows natif (cmd.exe / PowerShell, mingw32-make)
     IS_WINDOWS := 1
+  endif
+endif
+
+# SHELL_POSIX ne dépend pas de uname mais du shell que make utilise
+# réellement pour les recettes : un shell POSIX (sh/bash) évalue
+# l'arithmétique $((40+2)) et affiche 42, cmd.exe affiche le texte tel quel.
+# Indispensable quand mingw32-make est lancé depuis cmd.exe/PowerShell avec
+# MSYS2 dans le PATH : uname y répond « MINGW... » alors que les recettes
+# tournent sous cmd.exe (mkdir -p y est invalide -> « La syntaxe de la
+# commande n'est pas correcte »). En cross-compilation depuis Linux, le
+# shell est sh : la sonde vaut 42 et les recettes POSIX sont gardées.
+SHELL_POSIX := 1
+ifeq ($(IS_WINDOWS),1)
+  ifneq ($(shell echo $$((40+2))),42)
     SHELL_POSIX :=
   endif
 endif
