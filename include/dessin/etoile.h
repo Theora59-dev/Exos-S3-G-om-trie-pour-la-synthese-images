@@ -2,7 +2,10 @@
 
 #include <aliases.h>
 #include <dessin/segment.h>
+#include <ostream>
 #include <outils/vecteur_2d.h>
+#include <sstream>
+#include <string>
 
 class Etoile {
   public:
@@ -34,16 +37,37 @@ class Etoile {
 
 	// Construction / destruction
 	Etoile();
+	Etoile(const Etoile *e);
 	Etoile(const Vecteur2D &position_centre, int nombre_branches, double rayon_externe_pixels,
 	       double ratio_rayon_interne = 0.5, bool afficher_contour = true,
 	       bool afficher_remplissage = true, bool afficher_points = true);
-	~Etoile();
+	// ~Etoile();
 
 	// Calcul
 	void calcule_sommets();
 	void libere_sommets();
 	double calcule_rayon_interne() const;
 	bool pixel_appartient(int x, int y) const;
+
+	// Setter classique
+	void set_base_angle_rad(const double angle) {
+		this->angle_depart_radians = angle;
+		calcule_sommets();
+	}
+	void set_ratio_int_ext(const double ratio) {
+		this->ratio_rayon_interne = ratio;
+		calcule_sommets();
+	}
+
+	// Transformations
+	void rotation_de(const double angle) {
+		this->angle_depart_radians += angle;
+		calcule_sommets();
+	}
+	void homothétie_de(const double ratio) {
+		this->rayon_externe_pixels *= ratio;
+		calcule_sommets();
+	}
 
 	// Dessin
 	template <int NOMBRE_COLONNES>
@@ -86,4 +110,41 @@ class Etoile {
 	void set_color(u64 couleur_contour, u64 couleur_remplissage, u64 couleur_point_interne,
 	               u64 couleur_point_externe);
 	void set_epaisseurs(int epaisseur_contour_pixels, int rayon_points_pixels);
+	template <typename T>
+	static auto smartCppPrintValue(std::ostream &out, const T &value, int)
+	    -> decltype(out << value) {
+		return out << value;
+	}
+	template <typename T>
+	static std::ostream &smartCppPrintValue(std::ostream &out, const T &, long) {
+		return out << "<unprintable>";
+	}
+	template <typename T>
+	static std::ostream &smartCppPrintValue(std::ostream &out, const T &value) {
+		return smartCppPrintValue(out, value, 0);
+	}
+
+	std::string toString() const {
+		std::ostringstream out;
+		out << "Etoile{";
+		out << "position_centre=";
+		smartCppPrintValue(out, position_centre);
+		out << ", nombre_branches=" << nombre_branches;
+		out << ", rayon_externe_pixels=" << rayon_externe_pixels;
+		out << ", ratio_rayon_interne=" << ratio_rayon_interne;
+		out << ", angle_depart_radians=" << angle_depart_radians;
+		out << ", tableau_sommets=" << tableau_sommets;
+		out << ", nombre_sommets=" << nombre_sommets;
+		// out << ", afficher_contour=" << afficher_contour;
+		// out << ", afficher_remplissage=" << afficher_remplissage;
+		// out << ", afficher_points=" << afficher_points;
+		out << ", epaisseur_contour_pixels=" << epaisseur_contour_pixels;
+		out << ", rayon_points_pixels=" << rayon_points_pixels;
+		// out << ", couleur_contour=" << couleur_contour;
+		// out << ", couleur_remplissage=" << couleur_remplissage;
+		// out << ", couleur_point_externe=" << couleur_point_externe;
+		// out << ", couleur_point_interne=" << couleur_point_interne;
+		out << "}";
+		return out.str();
+	}
 };

@@ -1,3 +1,4 @@
+#include "dessin/etoile.h"
 #include <aliases.h>
 #include <dessin/disque.h>
 #include <dessin/etoile.h>
@@ -14,6 +15,15 @@ Etoile::Etoile() // Trucs de base:
 	calcule_sommets();
 }
 
+Etoile::Etoile(const Etoile *e) {
+	*this = *e;
+	this->tableau_sommets = new Vecteur2D[this->nombre_sommets];
+	for (int i = 0; i < this->nombre_sommets; i++) {
+		this->tableau_sommets[i] = e->tableau_sommets[i];
+	}
+	this->calcule_sommets();
+}
+
 Etoile::Etoile(const Vecteur2D &position_centre, int nombre_branches, double rayon_externe_pixels,
                double ratio_rayon_interne, bool afficher_contour, bool afficher_remplissage,
                bool afficher_points)
@@ -27,8 +37,6 @@ Etoile::Etoile(const Vecteur2D &position_centre, int nombre_branches, double ray
 	this->afficher_points = afficher_points;
 	calcule_sommets();
 }
-
-Etoile::~Etoile() { libere_sommets(); }
 
 void Etoile::libere_sommets() {
 	delete[] tableau_sommets;

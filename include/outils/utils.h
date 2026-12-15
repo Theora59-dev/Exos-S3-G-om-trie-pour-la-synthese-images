@@ -6,7 +6,7 @@ class Utils {
   public:
 	static constexpr double PI = 3.14159265358979323846;
 	static constexpr double racine2 = 1.414213562;
-	static constexpr double epsilon = 0.005;
+	static constexpr double epsilon = 0.01;
 
 	/**
 	 * TACHE :

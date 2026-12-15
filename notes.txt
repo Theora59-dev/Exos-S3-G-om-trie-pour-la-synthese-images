@@ -1,0 +1,31 @@
+  CXX     src/main.cpp
+  LD      bin/monaplie
+./bin/monaplie
+Numéro 0: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=5, ratio_rayon_interne=2.1, angle_depart_radians=-1.5708, tableau_sommets=0x59deb69ed7c0, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Numéro 1: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=0, ratio_rayon_interne=2.1, angle_depart_radians=-1.5708, tableau_sommets=0x59deb69ed3d0, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Numéro 2: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=11, ratio_rayon_interne=2.1, angle_depart_radians=-1.122, tableau_sommets=0x59deb69ed3d0, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Numéro 3: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=22, ratio_rayon_interne=2.1, angle_depart_radians=-0.673198, tableau_sommets=0x59deb69ed3d0, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Numéro 4: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=33, ratio_rayon_interne=2.1, angle_depart_radians=-0.224399, tableau_sommets=0x59deb69ed3d0, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Numéro étoile = 5
+Numéro étoile = 4
+Numéro étoile = 3
+Numéro étoile = 2
+Numéro étoile = 1
+Numéro étoile = 0
+Image générée
+
+
+  CXX     src/dessin/etoile.cpp
+  CXX     src/main.cpp
+src/main.cpp: In function ‘int main()’:
+src/main.cpp:37:16: warning: unused variable ‘etoiles’ [-Wunused-variable]
+   37 |         Etoile etoiles[NB_ETOILE_TOTAL];
+      |                ^~~~~~~
+  LD      bin/monaplie
+./bin/monaplie
+Numéro 0: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=10.5, ratio_rayon_interne=0.47619, angle_depart_radians=-1.5708, tableau_sommets=0x600e827c87c0, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Numéro 1: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=10.5, ratio_rayon_interne=0.47619, angle_depart_radians=-1.5708, tableau_sommets=0x600e827c9260, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Numéro 2: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=10.5, ratio_rayon_interne=0.47619, angle_depart_radians=-1.5708, tableau_sommets=0x600e827c9390, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Numéro 3: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=10.5, ratio_rayon_interne=0.47619, angle_depart_radians=-1.5708, tableau_sommets=0x600e827c94c0, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Numéro 4: Etoile{position_centre=Vecteur2D(x=250, y=250), nombre_branches=9, rayon_externe_pixels=10.5, ratio_rayon_interne=0.47619, angle_depart_radians=-1.5708, tableau_sommets=0x600e827c95f0, nombre_sommets=18, epaisseur_contour_pixels=5, rayon_points_pixels=5}
+Image générée
