@@ -31,35 +31,41 @@ CXXFLAGS ?= -std=c++17 -Wall -Wextra -Wpedantic -g -I$(IDIR) -U _DEBUG_
 #               (find, boucle for...) n'est utilisée : tout est fait par make
 #               lui-même ($(wildcard), cibles .run), donc portable partout.
 
-UNAME_S := $(shell uname -s 2>/dev/null)
-
+# Cible Windows/MinGW : environnement Windows (OS=Windows_NT, défini par
+# cmd.exe, PowerShell et le shell MSYS2) ou compilateur « mingw »
+# (cross-compilation depuis Linux).
 IS_WINDOWS := 0
-
+ifeq ($(OS),Windows_NT)
+  IS_WINDOWS := 1
+endif
 ifneq ($(findstring mingw,$(CXX)),)
-  # Compilateur MinGW explicite (cross-compilation depuis Linux, etc.)
   IS_WINDOWS := 1
-else ifneq ($(filter MINGW% MSYS%,$(UNAME_S)),)
-  # Shell MSYS2 / MinGW sous Windows (ou uname/MSYS2 présent dans le PATH)
-  IS_WINDOWS := 1
-else ifeq ($(UNAME_S),)
-  ifeq ($(OS),Windows_NT)
-    # Pas de uname : Windows natif (cmd.exe / PowerShell, mingw32-make)
-    IS_WINDOWS := 1
-  endif
 endif
 
-# SHELL_POSIX ne dépend pas de uname mais du shell que make utilise
-# réellement pour les recettes : un shell POSIX (sh/bash) évalue
-# l'arithmétique $((40+2)) et affiche 42, cmd.exe affiche le texte tel quel.
-# Indispensable quand mingw32-make est lancé depuis cmd.exe/PowerShell avec
-# MSYS2 dans le PATH : uname y répond « MINGW... » alors que les recettes
-# tournent sous cmd.exe (mkdir -p y est invalide -> « La syntaxe de la
-# commande n'est pas correcte »). En cross-compilation depuis Linux, le
-# shell est sh : la sonde vaut 42 et les recettes POSIX sont gardées.
+# SHELL_POSIX se base sur $(SHELL) — le shell que make utilise réellement
+# pour les recettes — et non sur uname ou une sonde exécutée : la détection
+# est ainsi toujours cohérente avec l'exécution, même quand mingw32-make
+# est lancé depuis cmd.exe/PowerShell avec MSYS2 dans le PATH (où uname
+# répondrait « MINGW... » alors que les recettes tournent sous cmd.exe et
+# où « mkdir -p » échoue). Aucune commande shell n'est exécutée ici :
+# pas de bruit du type « Le chemin d'accès est introuvable » sous cmd.exe.
 SHELL_POSIX := 1
 ifeq ($(IS_WINDOWS),1)
-  ifneq ($(shell echo $$((40+2))),42)
-    SHELL_POSIX :=
+  SHELL_POSIX :=
+  ifneq ($(findstring bash,$(SHELL)),)
+    SHELL_POSIX := 1
+  endif
+  ifneq ($(findstring zsh,$(SHELL)),)
+    SHELL_POSIX := 1
+  endif
+  ifneq ($(findstring /sh,$(SHELL)),)
+    SHELL_POSIX := 1
+  endif
+  ifneq ($(findstring \sh,$(SHELL)),)
+    SHELL_POSIX := 1
+  endif
+  ifneq ($(filter sh sh.exe,$(SHELL)),)
+    SHELL_POSIX := 1
   endif
 endif
 
@@ -68,6 +74,11 @@ ifeq ($(IS_WINDOWS),1)
 else
   EXEEXT :=
 endif
+
+# Dans les recettes, « mkdir » est préfixé par « - » (-@mkdir ...) : sous
+# cmd.exe, créer un dossier déjà présent fait échouer la commande, alors
+# que les recettes de compilation créent le dossier à chaque fois.
+# (Avec « mkdir -p » POSIX, la tolérance ne change rien.)
 
 ifeq ($(SHELL_POSIX),1)
   MKDIR      := mkdir -p
@@ -184,19 +195,19 @@ endif
 # --- Compilation -------------------------------------------------------------
 
 $(ODIR)/%.o: $(SDIR)/%.cpp | $(ODIR)
-	@$(MKDIR) $(@D)
+	-@$(MKDIR) $(@D)
 	@echo "  CXX     $<"
 	@$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
 
 $(ODIR)/tests/%.o: $(TDIR)/%.cpp | $(ODIR)/tests
-	@$(MKDIR) $(@D)
+	-@$(MKDIR) $(@D)
 	@echo "  CXX     $<"
 	@$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
 
 # --- Répertoires -------------------------------------------------------------
 
 $(ODIR) $(BDIR) $(ODIR)/tests:
-	@$(MKDIR) $@
+	-@$(MKDIR) $@
 
 # --- Exécution ---------------------------------------------------------------
 
