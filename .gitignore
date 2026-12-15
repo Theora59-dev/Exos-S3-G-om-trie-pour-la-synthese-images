@@ -67,3 +67,9 @@ Testing/
 
 bin/
 obj/
+
+# Bibliothèque bmp_image_manager précompilée (fournie dans lib/, à versionner
+# telle quelle malgré les motifs *.dll / *.a ci-dessus)
+!lib/libbmp_image_manager.so
+!lib/libbmp_image_manager.dll.a
+!lib/bmp_image_manager.dll
