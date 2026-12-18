@@ -1,13 +1,17 @@
 #pragma once
 
+#include "outils/colors.h"
+#include "outils/utils.h"
 #include <aliases.h>
+#include <dessin/polygone.h>
 #include <dessin/segment.h>
 #include <ostream>
 #include <outils/vecteur_2d.h>
 #include <sstream>
 #include <string>
+#include <sys/types.h>
 
-class Etoile {
+class Etoile : public Polygone {
   public:
 	// Géométrie
 	Vecteur2D position_centre;
@@ -15,10 +19,6 @@ class Etoile {
 	double rayon_externe_pixels;
 	double ratio_rayon_interne;  // rayon interne = rayon externe * ratio
 	double angle_depart_radians; // -PI / 2 : une branche pointe vers le haut
-
-	// Sommets externe, interne, externe, interne 1 fois sur 2
-	Vecteur2D *tableau_sommets;
-	int nombre_sommets; // = 2 * nombre_branches
 
 	// Options d'affichage
 	bool afficher_contour;
@@ -45,10 +45,7 @@ class Etoile {
 
 	// Calcul
 	void calcule_sommets();
-	void libere_sommets();
 	double calcule_rayon_interne() const;
-	bool pixel_appartient(int x, int y) const;
-
 	// Setter classique
 	void set_base_angle_rad(const double angle) {
 		this->angle_depart_radians = angle;
@@ -84,6 +81,22 @@ class Etoile {
 			for (int x = 0; x < NOMBRE_COLONNES; ++x)
 				if (pixel_appartient(x, y))
 					matrice[y][x] = couleur_remplissage;
+	}
+
+	template <int NOMBRE_COLONNES>
+	void dessine_remplissage_avec_dégradé(unsigned long matrice[][NOMBRE_COLONNES], int hauteur,
+	                                      Vecteur2D vertex, ulong color1, ulong color2,
+	                                      double gradient_scale = 0.5) const {
+		double distance;
+		double t;
+		for (int y = 0; y < hauteur; ++y)
+			for (int x = 0; x < NOMBRE_COLONNES; ++x)
+				if (pixel_appartient(x, y)) {
+					distance = (vertex - Vecteur2D(x, y)).norme();
+					t = (rayon_externe_pixels > 0 ? distance / rayon_externe_pixels : 0.0) *
+					    gradient_scale;
+					matrice[y][x] = Color::interpolate_color(color1, color2, t);
+				}
 	}
 
 	template <int NOMBRE_COLONNES>

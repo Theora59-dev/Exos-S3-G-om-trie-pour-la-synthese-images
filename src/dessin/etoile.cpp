@@ -7,11 +7,11 @@
 
 Etoile::Etoile() // Trucs de base:
     : position_centre(0, 0), nombre_branches(5), rayon_externe_pixels(100),
-      ratio_rayon_interne(0.5), angle_depart_radians(-Utils::PI / 2), tableau_sommets(NULL),
-      nombre_sommets(0), afficher_contour(true), afficher_remplissage(true), afficher_points(true),
-      epaisseur_contour_pixels(5), rayon_points_pixels(5), couleur_contour(0xFFFF00FF),
-      couleur_remplissage(0xFFFF00FF), couleur_point_externe(0xFFFFFFFF),
-      couleur_point_interne(0xFF00FFFF) {
+      ratio_rayon_interne(0.5), angle_depart_radians(-Utils::PI / 2), afficher_contour(true),
+      afficher_remplissage(true), afficher_points(true), epaisseur_contour_pixels(5),
+      rayon_points_pixels(5), couleur_contour(0xFFFF00FF), couleur_remplissage(0xFFFF00FF),
+      couleur_point_externe(0xFFFFFFFF), couleur_point_interne(0xFF00FFFF) {
+	Polygone();
 	calcule_sommets();
 }
 
@@ -36,12 +36,6 @@ Etoile::Etoile(const Vecteur2D &position_centre, int nombre_branches, double ray
 	this->afficher_remplissage = afficher_remplissage;
 	this->afficher_points = afficher_points;
 	calcule_sommets();
-}
-
-void Etoile::libere_sommets() {
-	delete[] tableau_sommets;
-	tableau_sommets = NULL;
-	nombre_sommets = 0;
 }
 
 double Etoile::calcule_rayon_interne() const { return rayon_externe_pixels * ratio_rayon_interne; }
@@ -69,13 +63,6 @@ void Etoile::calcule_sommets() {
 		tableau_sommets[i * 2] = Vecteur2D((int)point_externe.x, (int)point_externe.y);
 		tableau_sommets[i * 2 + 1] = Vecteur2D((int)point_interne.x, (int)point_interne.y);
 	}
-}
-
-bool Etoile::pixel_appartient(int x, int y) const {
-	if (tableau_sommets == NULL || nombre_sommets < 3)
-		return false;
-	double angle = Utils::angleCapable(Vecteur2D(x, y), tableau_sommets, nombre_sommets - 1);
-	return angle >= 2 * Utils::PI - Utils::epsilon || angle <= -2 * Utils::PI + Utils::epsilon;
 }
 
 void Etoile::set_options(bool afficher_contour, bool afficher_remplissage, bool afficher_points) {

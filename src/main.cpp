@@ -26,6 +26,8 @@ int main(void) {
 	const i32 NB_ETOILE_TOTAL = 5;
 	const i32 EPAISSEUR_TRAIT = 2;
 	constexpr double ROTATION_REGULIERE = Utils::PI / 7;
+	Color white = Color(255, 255, 255, 255);
+	Color black = Color(0, 0, 0, 255);
 
 	// Partie Conctruction géométrique
 	Vecteur2D position_centre = Vecteur2D(WIDTH * 0.5, HEIGHT * 0.5);
@@ -38,7 +40,7 @@ int main(void) {
 	// Partie clean du canvas
 	for (int x = 0; x < WIDTH; x++)
 		for (int y = 0; y < HEIGHT; y++)
-			matrice[x][y] = WHITE;
+			matrice[x][y] = white.to_rgba();
 
 	for (int numero_etoile = 0; numero_etoile < NB_ETOILE_TOTAL; numero_etoile++) {
 		Etoile etoile_courante = Etoile(&etoile_base);
@@ -48,7 +50,9 @@ int main(void) {
 		etoile_courante.rotation_de(ROTATION_REGULIERE * numero_etoile);
 
 		// Partie dessin
-		etoile_courante.set_color(BLACK, WHITE, WHITE, WHITE);
+
+		etoile_courante.set_color(black.to_rgba(), white.to_rgba(), white.to_rgba(),
+		                          white.to_rgba());
 		etoile_courante.set_epaisseurs(EPAISSEUR_TRAIT, 1);
 		etoile_courante.set_options(true, false, false);
 		etoile_courante.dessine(matrice, HEIGHT);

@@ -17,15 +17,20 @@ int main() {
 
 	unsigned long matrice[HEIGHT][WIDTH];
 
+	const Vecteur2D centre = Vecteur2D(WIDTH * 0.5, HEIGHT * 0.5);
+
 	for (i32 i = 0; i < HEIGHT; ++i)
 		for (i32 j = 0; j < WIDTH; ++j)
 			matrice[i][j] = 0x000000FF;
 
-	Etoile etoile(Vecteur2D(WIDTH * 0.5, HEIGHT * 0.5), 5, 200);
+	Etoile etoile(centre, 5, 200);
 	etoile.set_epaisseurs(5, 5);
 
-	etoile.set_options(true, true, true);
-	etoile.set_color(YELLOW, RED, WHITE, GRAY);
+	etoile.set_options(true, false, true);
+	etoile.set_color(Color::yellow().to_rgba(), Color::red().to_rgba(), Color::white().to_rgba(),
+	                 Color::gray().to_rgba());
+	etoile.dessine_remplissage_avec_dégradé(matrice, HEIGHT, etoile.position_centre,
+	                                        Color::red().to_rgba(), Color::yellow().to_rgba(), 0.9);
 	etoile.dessine(matrice, HEIGHT);
 
 	const auto rgba = matriceVersRgba(matrice);
