@@ -1,5 +1,6 @@
 #pragma once
 
+#include "canvas.h"
 #include "outils/colors.h"
 #include <aliases.h>
 #include <dessin/polygone.h>
@@ -29,10 +30,10 @@ class Etoile : public Polygone {
 	int rayon_points_pixels;
 
 	// Couleurs
-	unsigned long couleur_contour;
-	unsigned long couleur_remplissage;
-	unsigned long couleur_point_externe;
-	unsigned long couleur_point_interne;
+	Color couleur_contour;
+	Color couleur_remplissage;
+	Color couleur_point_externe;
+	Color couleur_point_interne;
 
 	// Construction / destruction
 	Etoile();
@@ -66,61 +67,53 @@ class Etoile : public Polygone {
 	}
 
 	// Dessin
-	template <int NOMBRE_COLONNES>
-	void dessine_contour(unsigned long matrice[][NOMBRE_COLONNES], int hauteur) const {
+	void dessine_contour(Canvas &canvas) const {
 		for (int i = 0; i < nombre_sommets; ++i)
-			Segment::dessine<NOMBRE_COLONNES>(
-			    tableau_sommets[i], tableau_sommets[(i + 1) % nombre_sommets],
-			    epaisseur_contour_pixels, couleur_contour, matrice, hauteur);
+			Segment::dessine(tableau_sommets[i], tableau_sommets[(i + 1) % nombre_sommets],
+			                 epaisseur_contour_pixels, couleur_contour, canvas);
 	}
 
-	template <int NOMBRE_COLONNES>
-	void dessine_remplissage(unsigned long matrice[][NOMBRE_COLONNES], int hauteur) const {
-		for (int y = 0; y < hauteur; ++y)
-			for (int x = 0; x < NOMBRE_COLONNES; ++x)
+	void dessine_remplissage(Canvas &canvas) const {
+		for (int y = 0; y < canvas.get_height(); ++y)
+			for (int x = 0; x < canvas.get_width(); ++x)
 				if (pixel_appartient(x, y))
-					matrice[y][x] = couleur_remplissage;
+					canvas.set_pixel(x, y, couleur_remplissage);
 	}
 
-	template <int NOMBRE_COLONNES>
-	void dessine_remplissage_avec_dégradé(unsigned long matrice[][NOMBRE_COLONNES], int hauteur,
-	                                      Vecteur2D vertex, ulong color1, ulong color2,
-	                                      double gradient_scale = 0.5) const {
+	void dessine_remplissage_avec_dégradé(Canvas &canvas, Vecteur2D vertex, Color color1,
+	                                      Color color2, double gradient_scale = 0.5) const {
 		double distance;
 		double t;
-		for (int y = 0; y < hauteur; ++y)
-			for (int x = 0; x < NOMBRE_COLONNES; ++x)
+		for (int y = 0; y < canvas.get_height(); ++y)
+			for (int x = 0; x < canvas.get_width(); ++x)
 				if (pixel_appartient(x, y)) {
 					distance = (vertex - Vecteur2D(x, y)).norme();
 					t = (rayon_externe_pixels > 0 ? distance / rayon_externe_pixels : 0.0) *
 					    gradient_scale;
-					matrice[y][x] = Color::interpolate_color(color1, color2, t);
+					canvas.set_pixel(x, y, Color::interpolate_color(color1, color2, t));
 				}
 	}
 
-	template <int NOMBRE_COLONNES>
-	void dessine_points(unsigned long matrice[][NOMBRE_COLONNES], int hauteur) const {
+	void dessine_points(Canvas &canvas) const {
 		for (int i = 0; i < nombre_sommets; ++i) {
-			unsigned long couleur = (i % 2 == 0) ? couleur_point_externe : couleur_point_interne;
-			Disque::dessine<NOMBRE_COLONNES>(tableau_sommets[i], rayon_points_pixels, couleur,
-			                                 matrice, hauteur);
+			Color couleur = (i % 2 == 0) ? couleur_point_externe : couleur_point_interne;
+			Disque::dessine(tableau_sommets[i], rayon_points_pixels, couleur, canvas);
 		}
 	}
 
-	template <int NOMBRE_COLONNES>
-	void dessine(unsigned long matrice[][NOMBRE_COLONNES], int hauteur) const {
+	void dessine(Canvas &canvas) const {
 		if (afficher_remplissage)
-			dessine_remplissage<NOMBRE_COLONNES>(matrice, hauteur);
+			dessine_remplissage(canvas);
 		if (afficher_contour)
-			dessine_contour<NOMBRE_COLONNES>(matrice, hauteur);
+			dessine_contour(canvas);
 		if (afficher_points)
-			dessine_points<NOMBRE_COLONNES>(matrice, hauteur);
+			dessine_points(canvas);
 	}
 
 	// Réglages
 	void set_options(bool afficher_contour, bool afficher_remplissage, bool afficher_points);
-	void set_color(u64 couleur_contour, u64 couleur_remplissage, u64 couleur_point_interne,
-	               u64 couleur_point_externe);
+	void set_color(Color couleur_contour, Color couleur_remplissage, Color couleur_point_interne,
+	               Color couleur_point_externe);
 	void set_epaisseurs(int epaisseur_contour_pixels, int rayon_points_pixels);
 
 	template <typename T>

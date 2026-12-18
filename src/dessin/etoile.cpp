@@ -1,4 +1,5 @@
 #include "dessin/etoile.h"
+#include "outils/colors.h"
 #include <aliases.h>
 #include <dessin/disque.h>
 #include <dessin/etoile.h>
@@ -9,8 +10,8 @@ Etoile::Etoile() // Trucs de base:
     : position_centre(0, 0), nombre_branches(5), rayon_externe_pixels(100),
       ratio_rayon_interne(0.5), angle_depart_radians(-Utils::PI / 2), afficher_contour(true),
       afficher_remplissage(true), afficher_points(true), epaisseur_contour_pixels(5),
-      rayon_points_pixels(5), couleur_contour(0xFFFF00FF), couleur_remplissage(0xFFFF00FF),
-      couleur_point_externe(0xFFFFFFFF), couleur_point_interne(0xFF00FFFF) {
+      rayon_points_pixels(5), couleur_contour(Color::blue()), couleur_remplissage(Color::yellow()),
+      couleur_point_externe(Color::white()), couleur_point_interne(Color::red()) {
 	Polygone();
 	calcule_sommets();
 }
@@ -71,8 +72,8 @@ void Etoile::set_options(bool afficher_contour, bool afficher_remplissage, bool 
 	this->afficher_points = afficher_points;
 }
 
-void Etoile::set_color(u64 couleur_contour, u64 couleur_remplissage, u64 couleur_point_interne,
-                       u64 couleur_point_externe) {
+void Etoile::set_color(Color couleur_contour, Color couleur_remplissage,
+                       Color couleur_point_interne, Color couleur_point_externe) {
 	this->couleur_contour = couleur_contour;
 	this->couleur_remplissage = couleur_remplissage;
 	this->couleur_point_interne = couleur_point_interne;

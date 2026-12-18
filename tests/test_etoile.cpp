@@ -1,3 +1,5 @@
+#include "canvas.h"
+
 #include "outils/colors.h"
 #include <aliases.h>
 #include <bmp_image_manager.h>
@@ -5,23 +7,17 @@
 #include <dessin/etoile.h>
 #include <dessin/segment.h>
 #include <iostream>
-#include <matrice_rgba.h>
 #include <outils/utils.h>
 #include <outils/vecteur_2d.h>
-
 using namespace std;
 
 int main() {
 	constexpr i32 WIDTH = 500;
 	constexpr i32 HEIGHT = 500;
 
-	unsigned long matrice[HEIGHT][WIDTH];
+	Canvas canvas(WIDTH, HEIGHT);
 
-	const Vecteur2D centre = Vecteur2D(WIDTH * 0.5, HEIGHT * 0.5);
-
-	for (i32 i = 0; i < HEIGHT; ++i)
-		for (i32 j = 0; j < WIDTH; ++j)
-			matrice[i][j] = 0x000000FF;
+	const Vecteur2D centre = Vecteur2D(canvas.get_width() * 0.5, canvas.get_height() * 0.5);
 
 	Etoile etoile(centre, 5, 200);
 	etoile.set_epaisseurs(5, 5);
@@ -29,12 +25,13 @@ int main() {
 	etoile.set_options(true, false, true);
 	etoile.set_color(Color::yellow().to_rgba(), Color::red().to_rgba(), Color::white().to_rgba(),
 	                 Color::gray().to_rgba());
-	etoile.dessine_remplissage_avec_dégradé(matrice, HEIGHT, etoile.position_centre,
-	                                        Color::red().to_rgba(), Color::yellow().to_rgba(), 0.9);
-	etoile.dessine(matrice, HEIGHT);
+	etoile.dessine_remplissage_avec_dégradé(canvas, etoile.position_centre, Color::red().to_rgba(),
+	                                        Color::yellow().to_rgba(), 0.9);
+	etoile.dessine(canvas);
 
-	const auto rgba = matriceVersRgba(matrice);
-	if (write_bmp_from_rgba_matrix(rgba.data(), WIDTH, HEIGHT, "etoile_new.bmp") != 0) {
+	const auto rgba = canvas.to_rgba();
+	if (write_bmp_from_rgba_matrix(rgba.data(), canvas.get_width(), canvas.get_height(),
+	                               "etoile_new.bmp") != 0) {
 		std::cerr << "echec creation du BMP" << std::endl;
 		return 1;
 	}

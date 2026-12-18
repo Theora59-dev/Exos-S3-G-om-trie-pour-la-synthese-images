@@ -4,10 +4,10 @@
  *  Created on: 22 oct. 2025
  *      Author: Dom
  */
+#pragma once
 
-#ifndef OUTILS_DISQUE_H_
-#define OUTILS_DISQUE_H_
-
+#include "canvas.h"
+#include "outils/colors.h"
 #include <outils/vecteur_2d.h>
 
 using namespace std;
@@ -23,16 +23,15 @@ class Disque {
 	 *
 	 *
 	 * */
-	template <int NOMBRE_COLONNES>
-	static void dessine(const Vecteur2D &centre, const double &rayon, const unsigned long couleur,
-	                    unsigned long matrice[][NOMBRE_COLONNES], const int nombreLignes) {
+	static void dessine(const Vecteur2D &centre, const double &rayon, const Color couleur,
+	                    Canvas &canvas) {
 		double r2 = rayon * rayon;
 		Vecteur2D diago(rayon, rayon);
 		Vecteur2D coinBD = centre + diago;
 		Vecteur2D coinHG = centre - diago;
 		// cerr<<"coinHG = " << coinHG << ", coinBD = " << coinBD << endl;
-		int m = nombreLignes - 1;
-		int n = NOMBRE_COLONNES - 1;
+		int m = canvas.get_height() - 1;
+		int n = canvas.get_width() - 1;
 
 		int iMin = max<double>(0.0, coinHG.y);
 		int iMax = min<double>(m, coinBD.y);
@@ -49,7 +48,7 @@ class Disque {
 				double d2 = (p - centre).scalaire(p - centre);
 
 				if (d2 <= r2)
-					matrice[i][j] = couleur;
+					canvas.set_pixel(j, i, couleur);
 			}
 	}
 
@@ -62,16 +61,12 @@ class Disque {
 	 *
 	 *
 	 * */
-	template <int NOMBRE_COLONNES>
 	static void dessine(const Vecteur2D &centre, const double &rayon, const double &epaisseurBord,
 	                    const unsigned long couleurCoeur, const unsigned long couleurBord,
-	                    unsigned long matrice[][NOMBRE_COLONNES], const int nombreLignes) {
+	                    Canvas &canvas) {
 		double rayonCoeur = rayon - epaisseurBord;
 
-		dessine<NOMBRE_COLONNES>(centre, rayon, couleurBord, matrice, nombreLignes);
-
-		dessine<NOMBRE_COLONNES>(centre, rayonCoeur, couleurCoeur, matrice, nombreLignes);
+		dessine(centre, rayon, couleurBord, canvas);
+		dessine(centre, rayonCoeur, couleurCoeur, canvas);
 	}
 };
-
-#endif /* OUTILS_DISQUE_H_ */

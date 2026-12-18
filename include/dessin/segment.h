@@ -8,6 +8,8 @@
 #ifndef OUTILS_SEGMENT_H_
 #define OUTILS_SEGMENT_H_
 
+#include "canvas.h"
+#include "outils/colors.h"
 #include <dessin/disque.h>
 #include <outils/vecteur_2d.h>
 
@@ -18,10 +20,8 @@ class Segment {
 	 * couleur. Les coordonnées sont dans le repère image
 	 *
 	 * */
-	template <int NOMBRE_COLONNES>
 	static void dessine(const Vecteur2D &A1, const Vecteur2D &A2, const int epaisseur,
-	                    const unsigned long couleur, unsigned long matrice[][NOMBRE_COLONNES],
-	                    const int nombreLignes) {
+	                    const Color couleur, Canvas &canvas) {
 		Vecteur2D A1A2 = A2 - A1;
 		double d = A1A2.magnitude();
 		double pas = 0.5 * epaisseur;
@@ -34,7 +34,7 @@ class Segment {
 		int i;
 		Vecteur2D p;
 		for (i = 1, p = A1; i <= e; ++i, p += dp)
-			Disque::dessine<NOMBRE_COLONNES>(p, pas, couleur, matrice, nombreLignes);
+			Disque::dessine(p, pas, couleur, canvas);
 	}
 };
 

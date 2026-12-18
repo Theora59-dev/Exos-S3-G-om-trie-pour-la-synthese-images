@@ -5,13 +5,15 @@
  *      Author: Dom
  */
 
+#include "canvas.h"
+#include "outils/colors.h"
 #include <iostream>
 #include <string>
 
 // #include <OutilsCreationImage.h>
 #include <bmp_image_manager.h>
 #include <dessin/segment.h>
-#include <matrice_rgba.h>
+
 #include <outils/vecteur_2d.h>
 
 using namespace std;
@@ -20,7 +22,7 @@ int main() {
 	const int HAUTEUR = 350; // nombre de lignes de l'image
 	const int LARGEUR = 400; // nombre de colonnes de l'image
 
-	unsigned long matrice[HAUTEUR][LARGEUR];
+	Canvas canvas(LARGEUR, HAUTEUR, Color::white());
 
 	unsigned long blanc = 0xFFFFFFFF;
 	unsigned long rouge = 0xFF0000FF;
@@ -31,23 +33,19 @@ int main() {
 
 	int i, j;
 
-	for (i = 0; i <= m; ++i)
-		for (j = 0; j <= n; ++j)
-			matrice[i][j] = blanc;
-
 	{
 		Vecteur2D A1(100, 80), A2(250, 63);
 		int epaisseur = 4;
-		Segment::dessine(A1, A2, epaisseur, rouge, matrice, HAUTEUR);
+		Segment::dessine(A1, A2, epaisseur, rouge, canvas);
 	}
 
 	{
 		Vecteur2D A1(150, 80), A2(250, 250);
 		int epaisseur = 4;
-		Segment::dessine(A1, A2, epaisseur, monarque, matrice, HAUTEUR);
+		Segment::dessine(A1, A2, epaisseur, monarque, canvas);
 	}
 
-	const auto rgba = matriceVersRgba(matrice);
+	const auto rgba = canvas.to_rgba();
 	write_bmp_from_rgba_matrix(rgba.data(), LARGEUR, HAUTEUR, "image.bmp");
 
 	cout << "image créée" << endl;
