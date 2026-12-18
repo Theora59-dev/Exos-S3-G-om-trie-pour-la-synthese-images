@@ -33,10 +33,17 @@ class Utils {
 		return alpha;
 	}
 
-	static void resoudreSystem22(const Vecteur2D &A, const Vecteur2D &B, const Vecteur2D &C,
-	                             double &x, double &y) {
+	static void resoudre_systeme_22(const Vecteur2D &A, const Vecteur2D &B, const Vecteur2D &C,
+	                                double &x, double &y) {
 		double det = A.determinant(B);
 		x = C.determinant(B) / det;
 		y = A.determinant(C) / det;
+	}
+	static void inter_droite_droite(const Vecteur2D &P0, const Vecteur2D &P1, const Vecteur2D &Q0,
+	                                const Vecteur2D &Q1, double &s, double &t) {
+		Vecteur2D P0Q0 = Q0 - P0;
+		Vecteur2D P0P1 = P1 - P0;
+		Vecteur2D Q1Q0 = Q0 - Q1;
+		resoudre_systeme_22(P0P1, Q1Q0, P0Q0, s, t);
 	}
 };
