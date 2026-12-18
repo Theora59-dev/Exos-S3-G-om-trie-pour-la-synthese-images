@@ -32,4 +32,11 @@ class Utils {
 		}
 		return alpha;
 	}
+
+	static void resoudreSystem22(const Vecteur2D &A, const Vecteur2D &B, const Vecteur2D &C,
+	                             double &x, double &y) {
+		double det = A.determinant(B);
+		x = C.determinant(B) / det;
+		y = A.determinant(C) / det;
+	}
 };

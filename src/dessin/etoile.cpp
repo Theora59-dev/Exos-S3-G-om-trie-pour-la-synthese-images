@@ -1,9 +1,8 @@
-#include "dessin/etoile.h"
-#include "outils/colors.h"
 #include <aliases.h>
 #include <dessin/disque.h>
 #include <dessin/etoile.h>
 #include <dessin/segment.h>
+#include <outils/colors.h>
 #include <outils/utils.h>
 
 Etoile::Etoile() // Trucs de base:
