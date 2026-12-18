@@ -15,9 +15,6 @@ const Vecteur2D Vecteur2D::creePolaire(const double &theta) {
  * Calcul l'angle orienté this -> vec explimé en radians
  * Résultat Compris entre [PI ; -PI]
  */
-// double Vecteur2D::angle_oriente_entre(const Vecteur2D &vec) const {
-// 	return atan2(this->determinant(vec), this->scalaire(vec));
-// }
 double Vecteur2D::angle_oriente_entre(const Vecteur2D &vec) const {
 	double this_vec_scalaire = this->norme() * vec.norme();
 	double cos_alpha = this->scalaire(vec) / this_vec_scalaire;

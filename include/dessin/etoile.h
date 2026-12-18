@@ -1,7 +1,6 @@
 #pragma once
 
 #include "outils/colors.h"
-#include "outils/utils.h"
 #include <aliases.h>
 #include <dessin/polygone.h>
 #include <dessin/segment.h>
@@ -123,6 +122,7 @@ class Etoile : public Polygone {
 	void set_color(u64 couleur_contour, u64 couleur_remplissage, u64 couleur_point_interne,
 	               u64 couleur_point_externe);
 	void set_epaisseurs(int epaisseur_contour_pixels, int rayon_points_pixels);
+
 	template <typename T>
 	static auto smartCppPrintValue(std::ostream &out, const T &value, int)
 	    -> decltype(out << value) {
