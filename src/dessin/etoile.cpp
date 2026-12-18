@@ -64,6 +64,7 @@ void Etoile::calcule_sommets() {
 		tableau_sommets[i * 2] = Vecteur2D((int)point_externe.x, (int)point_externe.y);
 		tableau_sommets[i * 2 + 1] = Vecteur2D((int)point_interne.x, (int)point_interne.y);
 	}
+	calculate_AABB();
 }
 
 void Etoile::set_options(bool afficher_contour, bool afficher_remplissage, bool afficher_points) {
