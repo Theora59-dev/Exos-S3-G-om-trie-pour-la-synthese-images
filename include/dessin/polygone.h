@@ -32,7 +32,7 @@ class Polygone {
 		double angle = Utils::angleCapable(Vecteur2D(x, y), tableau_sommets, nombre_sommets - 1);
 		// return angle >= 2 * Utils::PI - Utils::epsilon || angle <= -2 * Utils::PI +
 		// Utils::epsilon;
-		return angle > Utils::PI;
+		return abs(angle) > Utils::PI;
 	}
 
 	void calculate_AABB() {

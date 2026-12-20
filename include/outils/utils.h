@@ -1,5 +1,4 @@
 #pragma once
-#include "cmath"
 #include "outils/vecteur_2d.h"
 
 class Utils {
@@ -45,5 +44,14 @@ class Utils {
 		Vecteur2D P0P1 = P1 - P0;
 		Vecteur2D Q1Q0 = Q0 - Q1;
 		resoudre_systeme_22(P0P1, Q1Q0, P0Q0, s, t);
+	}
+	/*
+	 * Calcule le pts d'intersection I entre la demi droite définie par [P0, P1]
+	 */
+	static bool inter_demi_droite_segment(const Vecteur2D &P0, const Vecteur2D &P1,
+	                                      const Vecteur2D &Q0, const Vecteur2D &Q1, double &s,
+	                                      double &t) {
+		inter_droite_droite(P0, P1, Q0, Q1, s, t);
+		return 0 <= s && 0 <= t && t <= 1;
 	}
 };

@@ -2,9 +2,12 @@
 
 #include "canvas.h"
 #include "outils/colors.h"
+#include "outils/utils.h"
 #include <aliases.h>
+#include <cstdio>
 #include <dessin/polygone.h>
 #include <dessin/segment.h>
+#include <iostream>
 #include <ostream>
 #include <outils/vecteur_2d.h>
 #include <sstream>
@@ -80,17 +83,29 @@ class Etoile : public Polygone {
 					canvas.set_pixel(x, y, couleur_remplissage);
 	}
 
+	double calcule_polygone_etoile_puissance_point(double &s, double &t,
+	                                               Vecteur2D &current_pixel) const {
+		for (int i = 0; i < this->nombre_sommets; i++) {
+			if (Utils::inter_demi_droite_segment(
+			        this->position_centre, current_pixel, this->tableau_sommets[i],
+			        this->tableau_sommets[(i + 1) % nombre_sommets], s, t)) {
+				break;
+			}
+		}
+		return 1 / s;
+	}
 	void dessine_remplissage_avec_dégradé(Canvas &canvas, Vecteur2D vertex, Color color1,
 	                                      Color color2, double gradient_scale = 0.5) const {
-		double distance;
-		double t;
+		double taux;
+		double s, t = 0;
+
 		for (int y = 0; y < canvas.get_height(); ++y)
 			for (int x = 0; x < canvas.get_width(); ++x)
 				if (pixel_appartient(x, y)) {
-					distance = (vertex - Vecteur2D(x, y)).norme();
-					t = (rayon_externe_pixels > 0 ? distance / rayon_externe_pixels : 0.0) *
-					    gradient_scale;
-					canvas.set_pixel(x, y, Color::interpolate_color(color1, color2, t));
+					Vecteur2D current(x, y);
+					taux = calcule_polygone_etoile_puissance_point(s, t, current);
+					canvas.set_pixel(x, y,
+					                 Color::interpolate_color(color1, color2, pow(taux, 1.5)));
 				}
 	}
 
